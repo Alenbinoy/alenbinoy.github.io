@@ -181,12 +181,57 @@
     #about { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 1.5rem; }
     footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
   }
+
+  /* ===== PRO UI LAYER ===== */
+  #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 200; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 10px var(--accent); }
+  .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .16; z-index: 0; pointer-events: none; animation: float 16s ease-in-out infinite; }
+  .orb.a { width: 420px; height: 420px; background: var(--accent2); top: -120px; right: -100px; }
+  .orb.b { width: 360px; height: 360px; background: var(--accent); bottom: -120px; left: -100px; animation-delay: -8s; }
+  @keyframes float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-50px); } }
+  nav.scrolled { padding-top: .8rem; padding-bottom: .8rem; background: rgba(10,10,15,.94); }
+  nav { transition: padding .3s, background .3s; }
+  .nav-links a { position: relative; padding: 4px 0; }
+  .nav-links a::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+  .nav-links a.active { color: var(--accent); }
+  h1 .line2 { background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shine 5s linear infinite; }
+  @keyframes shine { to { background-position: 200% center; } }
+  .typed::after { content: '|'; color: var(--accent); animation: blink 1s step-end infinite; margin-left: 2px; }
+  .hero-stats .stat-card { animation: bob 5s ease-in-out infinite; backdrop-filter: blur(8px); background: rgba(22,22,31,.7); }
+  .hero-stats .stat-card:nth-child(2) { animation-delay: -1.6s; } .hero-stats .stat-card:nth-child(3) { animation-delay: -3.2s; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .btn-primary { box-shadow: 0 0 0 rgba(127,255,178,0); } .btn-primary:hover { box-shadow: 0 8px 30px rgba(127,255,178,.3); }
+  .marquee { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1rem 0; position: relative; z-index: 1; background: rgba(17,17,24,.6); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .marquee-track { display: flex; gap: 3rem; width: max-content; animation: scroll 32s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-track span { font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .marquee-track span::before { content: '◆'; color: var(--accent); margin-right: 3rem; font-size: 8px; vertical-align: middle; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  .project-card, .skill-cell { --mx: 50%; --my: 50%; }
+  .project-card::after, .skill-cell::after { content: ''; position: absolute; inset: 0; background: radial-gradient(260px circle at var(--mx) var(--my), rgba(127,255,178,.10), transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .project-card:hover::after, .skill-cell:hover::after { opacity: 1; }
+  .skill-cell { position: relative; overflow: hidden; }
+  .skill-icon { display: inline-block; transition: transform .3s; } .skill-cell:hover .skill-icon { transform: scale(1.2) rotate(-6deg); }
+  .project-card { transition: border-color .2s, transform .15s ease-out, box-shadow .3s; transform-style: preserve-3d; }
+  .project-card:hover { box-shadow: 0 20px 50px rgba(0,0,0,.45), 0 0 30px rgba(127,255,178,.06); }
+  .project-num { color: var(--accent); }
+  .reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+  .skills-grid.reveal, #about.reveal, #contact.reveal { transition-delay: 0s; }
+  .skill-cell { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--d,0s), transform .6s var(--d,0s), background .2s; }
+  .skills-grid.visible .skill-cell { opacity: 1; transform: none; }
+  #contact h2 { background: linear-gradient(90deg, var(--text), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  #contact h2 span { -webkit-text-fill-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal, .skill-cell { opacity: 1 !important; transform: none !important; } }
 </style>
 </head>
 <body>
+<div id="progress"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="orb a"></div><div class="orb b"></div>
 
 <nav>
-  <div class="nav-logo">Alen Binoy<span></span></div>
+  <div class="nav-logo">Alen<span>.Binoy</span></div>
   <ul class="nav-links">
     <li><a href="#skills">Skills</a></li>
     <li><a href="#projects">Projects</a></li>
@@ -204,7 +249,7 @@
       <span style="color:var(--muted); font-size:0.4em; letter-spacing:0; display:block; margin-top:0.5rem; font-weight:400;">& Machine Learning Engineer</span>
     </h1>
     <p class="hero-desc">
-      I build intelligent systems that turn raw data into decisions. Passionate about ML, deep learning, and making models that actually work in the real world.
+      I build intelligent systems that turn raw data into decisions. Currently exploring <span class="typed" id="typed"></span>
     </p>
     <div class="hero-ctas">
       <a href="#projects" class="btn-primary">↓ View Projects</a>
@@ -212,11 +257,13 @@
     </div>
   </div>
   <div class="hero-stats">
-    <div class="stat-card"><div class="stat-num">8+</div><div class="stat-label">Projects</div></div>
-    <div class="stat-card"><div class="stat-num">1+</div><div class="stat-label">Years exp.</div></div>
-    <div class="stat-card"><div class="stat-num">95%</div><div class="stat-label">Accuracy</div></div>
+    <div class="stat-card"><div class="stat-num" data-to="8" data-suf="+">0</div><div class="stat-label">Projects</div></div>
+    <div class="stat-card"><div class="stat-num" data-to="3" data-suf="+">0</div><div class="stat-label">Years exp.</div></div>
+    <div class="stat-card"><div class="stat-num" data-to="95" data-suf="%">0</div><div class="stat-label">Accuracy</div></div>
   </div>
 </div>
+
+<div class="marquee"><div class="marquee-track"><span>Python</span><span>Machine Learning</span><span>Deep Learning</span><span>NLP</span><span>Agentic AI</span><span>LLMs</span><span>Scikit-learn</span><span>PyTorch</span><span>Pandas</span><span>SQL</span><span>Streamlit</span><span>Data Visualization</span><span>Python</span><span>Machine Learning</span><span>Deep Learning</span><span>NLP</span><span>Agentic AI</span><span>LLMs</span><span>Scikit-learn</span><span>PyTorch</span><span>Pandas</span><span>SQL</span><span>Streamlit</span><span>Data Visualization</span></div></div>
 
 <section id="skills">
   <div class="section-label">// 01 expertise</div>
@@ -304,36 +351,22 @@
     </div>
 
     <div class="project-card reveal">
-      <div class="project-num">03</div>
-      <div class="project-title">IPL Data Analysis</div>
-      <p class="project-desc">Exploratory data analysis on 10 years of IPL match data. Uncovered batting trends, win-probability patterns, and venue statistics using Pandas and Seaborn with an interactive Plotly dashboard.</p>
+      <div class="project-num">03 / LATEST</div>
+      <div class="project-title">OCR Grid Mapper</div>
+      <p class="project-desc">Python utility that scrapes a published Google Doc, parses a table of (x, y) coordinates and Unicode characters, and reconstructs a hidden message as a 2D grid, with automatic grid scaling and y-axis inversion.</p>
       <div class="project-footer">
-        <div class="project-stack">
-          <span class="tag accent">Pandas</span>
-          <span class="tag accent">Plotly</span>
-          <span class="tag">Seaborn</span>
-          <span class="tag">NumPy</span>
-        </div>
-        <div class="project-links">
-          <a href="https://github.com/Alenbinoy" target="_blank">GitHub ↗</a>
-        </div>
+        <div class="project-stack"><span class="tag accent">Python</span><span class="tag accent">BeautifulSoup4</span><span class="tag">Requests</span><span class="tag">Web Scraping</span></div>
+        <div class="project-links"><a href="https://github.com/Alenbinoy/OCR-Grid-Mapper" target="_blank">GitHub ↗</a></div>
       </div>
     </div>
 
     <div class="project-card reveal">
-      <div class="project-num">04</div>
-      <div class="project-title">SMS Spam Classifier</div>
-      <p class="project-desc">Naïve Bayes and Logistic Regression classifier to detect spam SMS messages. Achieved 98.2% accuracy on the UCI SMS Spam Collection dataset using TF-IDF feature extraction and text preprocessing.</p>
+      <div class="project-num">04 / LATEST</div>
+      <div class="project-title">Agentic AI Labs</div>
+      <p class="project-desc">Hands-on Agentic AI experiments: a prompt-engineered “DS Viva Coach” assistant in Google AI Studio, plus a Python chatbot using the OpenAI SDK with stateful conversational memory and error handling.</p>
       <div class="project-footer">
-        <div class="project-stack">
-          <span class="tag accent">NLTK</span>
-          <span class="tag accent">Scikit-learn</span>
-          <span class="tag">TF-IDF</span>
-          <span class="tag">Python</span>
-        </div>
-        <div class="project-links">
-          <a href="https://github.com/Alenbinoy" target="_blank">GitHub ↗</a>
-        </div>
+        <div class="project-stack"><span class="tag accent">Python</span><span class="tag accent">OpenAI API</span><span class="tag">LLMs</span><span class="tag">Prompt Eng.</span></div>
+        <div class="project-links"><a href="https://github.com/Alenbinoy/BDA403-6N-Agentic-AI-Labs" target="_blank">GitHub ↗</a></div>
       </div>
     </div>
 
@@ -427,6 +460,67 @@
     w = (w + 1) % words.length;
     tag.innerHTML = `<span style="width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span> ${words[w]}`;
   }, 3000);
+
+  // scroll progress + nav state + active link
+  const prog=document.getElementById('progress'), nav=document.querySelector('nav');
+  const links=[...document.querySelectorAll('.nav-links a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  addEventListener('scroll',()=>{
+    const h=document.documentElement; prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    nav.classList.toggle('scrolled',scrollY>40);
+    let cur=-1; secs.forEach((el,i)=>{ if(el.getBoundingClientRect().top<innerHeight*.4) cur=i; });
+    links.forEach((a,i)=>a.classList.toggle('active',i===cur));
+  },{passive:true});
+
+  // typewriter
+  const phrases=['agentic AI & LLM apps.','NLP and deep learning.','data-driven products.','models that ship.'];
+  const te=document.getElementById('typed'); let pi=0,ci=0,del=false;
+  (function type(){
+    const p=phrases[pi]; te.textContent=p.slice(0,ci);
+    if(!del && ci===p.length){ del=true; return setTimeout(type,1600); }
+    if(del && ci===0){ del=false; pi=(pi+1)%phrases.length; }
+    ci+=del?-1:1; setTimeout(type,del?30:60);
+  })();
+
+  // animated counters
+  document.querySelectorAll('.stat-num').forEach(el=>{
+    const to=+el.dataset.to, suf=el.dataset.suf, t0=performance.now()+600;
+    (function tick(t){ const k=Math.min(Math.max((t-t0)/1500,0),1); el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+(k===1?suf:'');
+      if(k<1) requestAnimationFrame(tick); })(performance.now());
+  });
+
+  // staggered reveal
+  document.querySelectorAll('.projects-grid .reveal').forEach((el,i)=>el.style.setProperty('--d',(i%3)*0.12+'s'));
+  document.querySelectorAll('.skill-cell').forEach((el,i)=>el.style.setProperty('--d',(i*0.08)+'s'));
+
+  // spotlight + 3D tilt on cards
+  document.querySelectorAll('.project-card, .skill-cell').forEach(c=>{
+    c.addEventListener('mousemove',e=>{
+      const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+      c.style.setProperty('--mx',x+'px'); c.style.setProperty('--my',y+'px');
+      if(c.classList.contains('project-card')) c.style.transform=`perspective(800px) rotateX(${(y/r.height-.5)*-6}deg) rotateY(${(x/r.width-.5)*6}deg) translateY(-4px)`;
+    });
+    c.addEventListener('mouseleave',()=>{ c.style.transform=''; });
+  });
+
+  // animated particle network background
+  (function(){
+    const cv=document.getElementById('bg-canvas'), cx=cv.getContext('2d'); let W,H,pts=[],mouse={x:-999,y:-999};
+    function size(){ W=cv.width=innerWidth; H=cv.height=innerHeight; pts=Array.from({length:Math.min(70,Math.floor(W*H/22000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35})); }
+    addEventListener('resize',size); addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;}); size();
+    (function draw(){
+      cx.clearRect(0,0,W,H);
+      pts.forEach((p,i)=>{
+        p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+        cx.fillStyle='rgba(127,255,178,.55)'; cx.beginPath(); cx.arc(p.x,p.y,1.4,0,6.283); cx.fill();
+        for(let j=i+1;j<pts.length;j++){ const q=pts[j], d=Math.hypot(p.x-q.x,p.y-q.y);
+          if(d<130){ cx.strokeStyle=`rgba(91,143,255,${.18*(1-d/130)})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.stroke(); } }
+        const dm=Math.hypot(p.x-mouse.x,p.y-mouse.y);
+        if(dm<160){ cx.strokeStyle=`rgba(127,255,178,${.35*(1-dm/160)})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(mouse.x,mouse.y); cx.stroke(); }
+      });
+      requestAnimationFrame(draw);
+    })();
+  })();
 </script>
 </body>
 </html>
